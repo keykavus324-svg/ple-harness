@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-06T15:36:48Z",
+  "created": "2026-12-06T20:48:24Z",
   "harness": {
     "name": "keykavus-engineering",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -15,21 +15,101 @@
       "submission.yaml": "100644 23820725cd217e496fee0916e938530fc3591050",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "f38234f6815d96b7a8fa68086205410bc701f17a",
+    "commit": "e02484b869d0db766a1cbdd56bc10c22dd3f8b09",
     "dirty": false
   },
   "tasks": {
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "wind-try6",
       "trial": "wind-diaphragm-shear__5CHX9Jn",
       "ended": "ok",
       "reward": 0.044444,
       "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "45f50b89aac29fd70b82536f4bc0b78755e28674"
       },
       "final_message": "5dea5562eac5ce788292ece0f5d5f587743fa1af",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "checks-batch",
+      "trial": "data-center-site-model__wyNXDfW",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "f8510edf366f7a9ab012ecb59a5e1df24403610b"
+      },
+      "final_message": "97635a8bf0e0f7daf4cb7cbe6ca54f19d5b0eafd",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "run": "checks-batch",
+      "trial": "data-hall-mep-routing__aVRzuEm",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "3c264a5847e5c2384cf8915ce9f0b96b0e52ac77"
+      },
+      "final_message": "e7f4c5939b15866bdf635f7d7fa41f7f9192ef79",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "run": "checks-batch",
+      "trial": "data-hall-mep-routing-offset__P8uHGRS",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "1abe7bd269eca60c671d575428b7f399a38f9107"
+      },
+      "final_message": "e8b66ebf85517aa67e041b426dd3ed16bc664203",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "run": "checks-batch",
+      "trial": "division-26-specifications__Cm2Yof5",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "run": "checks-batch",
+      "trial": "frame-extension-method__miFu5Cc",
+      "ended": "ok",
+      "reward": 0.1979,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "6b3f5b73f56a61cf86b5f80e148c3ceabcec6280"
+      },
+      "final_message": "f8890475ecd5799eb227cc6757d971ef302dcd1c",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "run": "checks-batch",
+      "trial": "mv-conveyance-study__PAnnfJP",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     }
