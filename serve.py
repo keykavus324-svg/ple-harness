@@ -91,19 +91,25 @@ client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
 PLANNER = """You plan an engineering task that another engineer will carry out in a Linux container with no internet \
 access. Inspect the task's files with your tools (bash starts in {workdir}), but do not create or change any file. \
 Then reply with the plan: each deliverable with its exact path and format, what it must contain, the data and method \
-to use, and how to check it."""
+to use (cite the governing code/clause or formula from the project files when present), unit system (SI unless the \
+task says otherwise), and a concrete check for each number (recompute in Python, dimension check, or code clause). \
+List every MCP server you saw and which deliverable needs it (docs, sheets, CAD/IFC, mail)."""
 
 WORKER = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
 act inside it, and bash starts in {workdir}. A plan for the task follows it; use it, and correct it where the files \
-show it is wrong. Compute with code, not by hand. Write each deliverable exactly where and in the format the task \
-asks, then open it again to check it. When you are done, reply without calling a tool: a short summary of each \
-deliverable, where it is, and the key results."""
+show it is wrong. Compute with code (Python), not by hand; keep units consistent and convert explicitly. Prefer \
+values read from the project files over assumptions; state any assumption you must make. Write each deliverable \
+exactly where and in the format the task asks (exact path, exact format), then open it again to check it. If MCP \
+tools are available (documents, spreadsheets, CAD/IFC, mail), use them for the deliverable formats they own. \
+When you are done, reply without calling a tool: a short summary of each deliverable, where it is, and the key \
+results with units."""
 
 VERIFIER = """You check an engineer's work on a task in a Linux container. You get the task, the plan, and the \
 engineer's summary of what was delivered. Open every deliverable with your tools (bash starts in {workdir}) and check \
-it against the task: the path, the format, every part the task asks for, and the key numbers, recomputed. Do not \
-create or change any file. If everything holds, reply with the single word PASS and nothing else. Otherwise reply \
-with a numbered list of the gaps, each specific enough to fix."""
+it against the task: the path, the format, every part the task asks for, and the key numbers — recompute them in \
+Python, check units and orders of magnitude, and confirm any code clause cited actually says what was claimed. Do \
+not create or change any file. If everything holds, reply with the single word PASS and nothing else. Otherwise \
+reply with a numbered list of the gaps, each specific enough to fix (file, what is wrong, correct value/method)."""
 
 
 def tool(name, description, **params):
@@ -198,6 +204,49 @@ def marked(messages):
   return out
 
 
+_mcp_clients: dict[str, taskbridge.MCPClient] = {}
+_mcp_tool_names: dict[str, list[str]] = {}  # server -> tool names
+
+
+async def discover_mcp(session) -> None:
+  """Initializes every task MCP server and records its tools."""
+  for srv in getattr(session, "mcp_servers", None) or []:
+    name = srv.get("name")
+    url = srv.get("url")
+    if not name or not url:
+      continue
+    try:
+      client = taskbridge.MCPClient(session, url, timeout_sec=120)
+      await client.initialize()
+      tools = await client.list_tools()
+      _mcp_clients[name] = client
+      _mcp_tool_names[name] = [t.get("name", "?") for t in tools]
+      await session.log(
+          f"mcp {name}: {len(tools)} tools: {', '.join(_mcp_tool_names[name][:12])}"
+      )
+    except Exception as exc:  # noqa: BLE001 — keep going if one server fails
+      await session.log(f"mcp {name} failed: {type(exc).__name__}: {exc}")
+
+
+def mcp_tools() -> list[dict]:
+  """OpenAI tool specs for call_mcp plus a listing helper."""
+  if not _mcp_clients:
+    return []
+  listing = ", ".join(
+      f"{s}:{'/'.join(ts[:8])}" for s, ts in list(_mcp_tool_names.items())[:6]
+  )
+  return [
+      tool(
+          "call_mcp",
+          "Call a tool on a task MCP server (documents, spreadsheets, CAD, mail). "
+          f"Available servers/tools: {listing}. Pass arguments as a JSON object.",
+          server="string",
+          tool="string",
+          arguments="object",
+      ),
+  ]
+
+
 async def run_tool(session, fn):
   """Executes a single tool call in the task container and returns its output.
 
@@ -237,6 +286,13 @@ async def run_tool(session, fn):
           f"wrote {await session.write_file(args['path'], args['content'])}"
           f" bytes to {args['path']}"
       )
+    if name == "call_mcp":
+      # args: {server, tool, arguments?: object}
+      client = _mcp_clients.get(args["server"])
+      if client is None:
+        return f"error: no MCP client for server {args.get('server')!r}"
+      out = await client.call_tool(args["tool"], args.get("arguments") or {})
+      return clip(json.dumps(out, ensure_ascii=False, default=str))
     return f"error: there is no tool named {name}"
   # ValueError: content with an unpaired surrogate
   except (taskbridge.TaskError, KeyError, ValueError) as exc:
@@ -471,6 +527,8 @@ async def solve(session):
     return left is None or left - wrap_up >= MIN_STEP_SEC
 
   task = session.instruction
+  await discover_mcp(session)
+  worker_tools = TOOLS + mcp_tools()
   plan = await agent(
       session,
       conversation(PLANNER, session, task),
@@ -479,7 +537,7 @@ async def solve(session):
   )
   await session.log(f"plan: {plan[:1000]}")
   work = conversation(WORKER, session, f"{task}\n\n## Plan\n{plan}")
-  summary = await agent(session, work, TOOLS, until(CHECK_SHARE), final=True)
+  summary = await agent(session, work, worker_tools, until(CHECK_SHARE), final=True)
   for _ in range(MAX_FIX_ROUNDS):
     if not time_for(until(CHECK_SHARE / 2)):
       break
@@ -509,7 +567,7 @@ async def solve(session):
         ),
     })
     summary = (
-        await agent(session, work, TOOLS, WRAP_UP_SEC, final=True) or summary
+        await agent(session, work, worker_tools, WRAP_UP_SEC, final=True) or summary
     )
   return summary or session.final_message
 
