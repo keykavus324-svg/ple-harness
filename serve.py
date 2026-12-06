@@ -52,7 +52,7 @@ WRAP_UP = {
 }
 RESULT_CHARS = 20_000  # a longer tool result loses its middle
 # Seconds between retries once the SDK's own quick retries are exhausted.
-RETRY_WAITS = (5, 15, 30, 60, 120)
+RETRY_WAITS = (5, 15, 30, 60, 120, 180, 300, 600)
 # How endpoints word a 400 saying the conversation no longer fits the context
 # window: Claude, OpenAI and vLLM, Gemini, xAI.
 CONTEXT_FULL = re.compile(
@@ -89,27 +89,23 @@ MAX_FIX_ROUNDS = 2
 client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
 
 PLANNER = """You plan an engineering task that another engineer will carry out in a Linux container with no internet \
-access. Inspect the task's files with your tools (bash starts in {workdir}), but do not create or change any file. \
-Then reply with the plan: each deliverable with its exact path and format, what it must contain, the data and method \
-to use (cite the governing code/clause or formula from the project files when present), unit system (SI unless the \
-task says otherwise), and a concrete check for each number (recompute in Python, dimension check, or code clause). \
-List every MCP server you saw and which deliverable needs it (docs, sheets, CAD/IFC, mail)."""
+access. Inspect files with tools immediately (bash starts in {workdir}); call_mcp uses task MCP servers. \
+NEVER narrate in bash — only real inspection commands. Do not create or change any file. \
+Reply with the plan: each deliverable's exact path and format, contents, method (cite code/clause/formula), \
+SI units, and a concrete check per number. List MCP servers and which deliverable needs them. \
+If the task is trivial, the plan may be one short paragraph."""
 
-WORKER = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
-act inside it, and bash starts in {workdir}. A plan for the task follows it; use it, and correct it where the files \
-show it is wrong. Compute with code (Python), not by hand; keep units consistent and convert explicitly. Prefer \
-values read from the project files over assumptions; state any assumption you must make. Write each deliverable \
-exactly where and in the format the task asks (exact path, exact format), then open it again to check it. If MCP \
-tools are available (documents, spreadsheets, CAD/IFC, mail), use them for the deliverable formats they own. \
-When you are done, reply without calling a tool: a short summary of each deliverable, where it is, and the key \
-results with units."""
+WORKER = """You are an expert engineer in a Linux container with no internet. bash starts in {workdir}. \
+Use the plan; correct it if files disagree. Compute with Python; units SI unless told otherwise. \
+NEVER narrate intent in bash — call the right tool (bash/read_file/write_file/call_mcp) first try. \
+Write each deliverable at the exact path/format asked, then re-open to check. For MCP-owned formats \
+(docs, sheets, CAD/IFC, mail) call the MCP tool. When done, reply WITHOUT any tool: short summary \
+of each deliverable, path, and key results with units."""
 
-VERIFIER = """You check an engineer's work on a task in a Linux container. You get the task, the plan, and the \
-engineer's summary of what was delivered. Open every deliverable with your tools (bash starts in {workdir}) and check \
-it against the task: the path, the format, every part the task asks for, and the key numbers — recompute them in \
-Python, check units and orders of magnitude, and confirm any code clause cited actually says what was claimed. Do \
-not create or change any file. If everything holds, reply with the single word PASS and nothing else. Otherwise \
-reply with a numbered list of the gaps, each specific enough to fix (file, what is wrong, correct value/method)."""
+VERIFIER = """You check an engineer's work. You get the task, plan, and their summary. Open every deliverable \
+(bash starts in {workdir}); recompute key numbers in Python; check paths, formats, units, cited clauses. \
+No file changes. No narration in bash. If all holds, reply exactly PASS. Else a numbered list of gaps \
+(file, what is wrong, correct value/method)."""
 
 
 def tool(name, description, **params):
@@ -532,7 +528,7 @@ async def solve(session):
   plan = await agent(
       session,
       conversation(PLANNER, session, task),
-      READ_ONLY,
+      READ_ONLY + mcp_tools(),
       until(1 - PLAN_SHARE),
   )
   await session.log(f"plan: {plan[:1000]}")
@@ -548,7 +544,7 @@ async def solve(session):
     verdict = await agent(
         session,
         conversation(VERIFIER, session, review),
-        READ_ONLY,
+        READ_ONLY + mcp_tools(),
         until(CHECK_SHARE / 2),
     )
     await session.log(f"verifier: {verdict[:1000]}")
