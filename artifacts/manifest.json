@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-06T15:36:48Z",
+  "harness": {
+    "name": "keykavus-engineering",
+    "model_api": "google-cloud/claude-opus-5-5",
+    "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+    "files": {
+      ".gitignore": "100644 f7715f282490556152fee301eeb5b56ba0222ef9",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 822835252c25f0ffb2918493f11b13635d1d2b85",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "serve.py": "100644 39f74c8defc269e0c1ea226ac1000a9bbd4e989f",
+      "submission.yaml": "100644 23820725cd217e496fee0916e938530fc3591050",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
+    },
+    "commit": "f38234f6815d96b7a8fa68086205410bc701f17a",
+    "dirty": false
+  },
+  "tasks": {
+    "wind-diaphragm-shear": {
+      "run": "wind-try6",
+      "trial": "wind-diaphragm-shear__5CHX9Jn",
+      "ended": "ok",
+      "reward": 0.044444,
+      "tree": "2702024c464ff61329157526734e8355c6c38e28e0b972af47c72f83f7b8cf31",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "45f50b89aac29fd70b82536f4bc0b78755e28674"
+      },
+      "final_message": "5dea5562eac5ce788292ece0f5d5f587743fa1af",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
