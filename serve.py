@@ -70,7 +70,12 @@ MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "32000"))
 # marks the system prompt and the latest message (using 2 of Claude's 4 cache
 # breakpoints) so each turn reads the prior conversation from cache. Other
 # providers cache automatically without markers.
-CACHE_MARK = "claude" in MODEL.lower()
+# Claude caches only with cache_control; free-tier Gemini rejects cached
+# content storage (limit=0) with 429. Mark only against real Anthropic API.
+_CACHE_BASE = os.environ.get("ANTHROPIC_BASE_URL", "")
+CACHE_MARK = "claude" in MODEL.lower() and (
+    not _CACHE_BASE or "anthropic.com" in _CACHE_BASE
+)
 # the planner wraps up once it has used this share of the task's time
 PLAN_SHARE = 0.1
 # the worker wraps up when this share is left, to keep time for checking and
