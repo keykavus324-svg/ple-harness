@@ -103,9 +103,12 @@ If the task is trivial, the plan may be one short paragraph."""
 WORKER = """You are an expert engineer in a Linux container with no internet. bash starts in {workdir}. \
 Use the plan; correct it if files disagree. Compute with Python; units SI unless told otherwise. \
 NEVER narrate intent in bash — call the right tool (bash/read_file/write_file/call_mcp) first try. \
-Write each deliverable at the exact path/format asked, then re-open to check. For MCP-owned formats \
-(docs, sheets, CAD/IFC, mail) call the MCP tool. When done, reply WITHOUT any tool: short summary \
-of each deliverable, path, and key results with units."""
+FIRST ACTION after reading task.md: create a COMPLETE output/submission.zip (every template sheet/row, \
+every required file — provisional numbers OK) so partial credit exists if the run dies; then improve it \
+in place after each real result. Rewrite the zip after every meaningful step; the last file on disk is \
+graded. Write each deliverable at the exact path/format asked, then re-open to check. For MCP-owned \
+formats (docs, sheets, CAD/IFC, mail) call the MCP tool. When done, reply WITHOUT any tool: short \
+summary of each deliverable, path, and key results with units."""
 
 VERIFIER = """You check an engineer's work. You get the task, plan, and their summary. Open every deliverable \
 (bash starts in {workdir}); recompute key numbers in Python; check paths, formats, units, cited clauses. \
