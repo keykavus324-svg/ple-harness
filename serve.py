@@ -428,6 +428,10 @@ async def agent(session, messages, tools, until, final=False):
               messages=marked(messages),
               tools=tools,
               tool_choice="none" if wrap_up else "auto",
+              # Llama-3.x chat templates reject multi-tool-call assistant
+              # messages ("This model only supports single tool-calls at
+              # once"); forcing serial calls keeps every family alive.
+              parallel_tool_calls=False,
               reasoning_effort=EFFORT,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
