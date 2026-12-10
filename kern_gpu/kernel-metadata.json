@@ -1,0 +1,13 @@
+{
+  "id": "keykavus/ple-dev-run-gpu-vllm-local-runner",
+  "title": "PLE dev run - GPU vLLM local runner",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": ["keykavus/ple-local-run"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
